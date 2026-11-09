@@ -1,6 +1,6 @@
 # Task 00 — Scaffold progetto
 
-**Stato:** da_fare
+**Stato:** fatto
 
 **Dipende da:** niente
 
