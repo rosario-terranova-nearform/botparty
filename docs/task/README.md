@@ -18,7 +18,7 @@ Quando completi un task: imposta `**Stato:** fatto` nel suo file e aggiorna la c
 | # | Task | Output | Stato |
 |---|------|--------|-------|
 | 00 | [Scaffold progetto](./00-scaffold.md) | Next.js app che gira in locale | fatto |
-| 01 | [Database](./01-database.md) | Schema Drizzle + seed 5 agenti default | da_fare |
+| 01 | [Database](./01-database.md) | Schema Drizzle + seed 5 agenti default | fatto |
 | 02 | [i18n](./02-i18n.md) | next-intl con en/it, locale in cookie | da_fare |
 | 03 | [OpenRouter + AI SDK](./03-openrouter.md) | Helper chiave, /api/models, streaming base | da_fare |
 | 04 | [API agenti](./04-agents-api.md) | CRUD rubrica + restore defaults | da_fare |

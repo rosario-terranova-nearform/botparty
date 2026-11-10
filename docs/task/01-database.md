@@ -1,6 +1,6 @@
 # Task 01 — Database (Drizzle + better-sqlite3)
 
-**Stato:** da_fare
+**Stato:** fatto
 
 **Dipende da:** Task 00
 
