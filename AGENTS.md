@@ -30,6 +30,7 @@ components/         UI app-specifica (sidebar, message-list, composer, ...)
 lib/db/             client better-sqlite3 + schema Drizzle (agents, conversations, messages, settings)
 lib/orchestrator/   motore dei turni: mentions, decide (loquacità), run (coda sequenziale)
 lib/ai/             OpenRouter factory + risoluzione chiave
+i18n/               config (locales, cookie), request.ts (next-intl), actions.ts (setLocale)
 messages/           en.json, it.json
 drizzle/            migrazioni
 ```
