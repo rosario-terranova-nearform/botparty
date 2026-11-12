@@ -11,7 +11,7 @@ I modelli arrivano dal **free tier di OpenRouter** tramite **Vercel AI SDK**. Ap
 - **Next.js 16** (App Router) + TypeScript + **pnpm** (unico package manager, non usare npm/yarn)
 - **Tailwind CSS v4** + **shadcn/ui** CLI v4, base `radix`, style `radix-nova` (erede di "new-york"), base color neutral, CSS variables (componenti in `components/ui/`)
 - **Drizzle ORM** + **better-sqlite3** → DB file `botparty.db` in root (gitignored)
-- **Vercel AI SDK** (`ai`, `@ai-sdk/openrouter`) per lo streaming
+- **Vercel AI SDK** (`ai`, `@openrouter/ai-sdk-provider`) per lo streaming
 - **next-intl** per i18n: UI in inglese (default) e italiano, locale in cookie (nessun URL routing)
 - **SWR** per il data fetching client
 

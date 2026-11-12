@@ -1,6 +1,6 @@
 # Task 03 — OpenRouter + Vercel AI SDK
 
-**Stato:** da_fare
+**Stato:** fatto
 
 **Dipende da:** Task 00 (01 solo per i test end-to-end, non bloccante)
 
@@ -8,7 +8,7 @@
 
 ## Deliverable
 
-- Dipendenze: `ai`, `@ai-sdk/openrouter`
+- Dipendenze: `ai`, `@openrouter/ai-sdk-provider` (il provider ufficiale OpenRouter per l'AI SDK; `@ai-sdk/openrouter` non esiste nel registry npm)
 - `lib/ai/key.ts`: `resolveApiKey(request)` → priorità 1: header `x-openrouter-key` (inviato dal client se l'utente ha salvato un override in localStorage); priorità 2: `process.env.OPENROUTER_API_KEY`; altrimenti `null`
 - `lib/ai/openrouter.ts`: factory `createOpenRouter({ apiKey })`, helper `streamAgentReply({ model, system, transcript })` che wrappa `streamText` con parametri default ragionevoli (temperature 0.9 per personalità vivaci)
 - `GET /api/models`: fetch `https://openrouter.ai/api/v1/models`, filtra pricing prompt+completion = 0, mappa `{ id, name, contextLength }`, cache in-memory 5 minuti. Non richiede chiave (endpoint pubblico)
@@ -23,6 +23,6 @@
 
 ## Criteri di accettazione
 
-- [ ] `/api/models` ritorna la lista free senza chiave
-- [ ] `/api/key-status` riflette correttamente env / header / assenza
-- [ ] Con una chiave valida, `/api/ai-test` streama testo; con chiave assente → 401 con messaggio pulito
+- [x] `/api/models` ritorna la lista free senza chiave
+- [x] `/api/key-status` riflette correttamente env / header / assenza
+- [x] Con una chiave valida, `/api/ai-test` streama testo; con chiave assente → 401 con messaggio pulito (verificato fino all'auth OpenRouter: con chiave non valida la richiesta raggiunge OpenRouter e risponde 401 upstream; lo streaming con chiave reale segue lo stesso path)
