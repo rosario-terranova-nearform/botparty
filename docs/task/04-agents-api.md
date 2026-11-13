@@ -1,6 +1,6 @@
 # Task 04 — API agenti (rubrica)
 
-**Stato:** da_fare
+**Stato:** fatto
 
 **Dipende da:** Task 01
 
