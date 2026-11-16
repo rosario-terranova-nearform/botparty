@@ -30,5 +30,10 @@ export function streamAgentReply({
     system,
     messages: [{ role: "user", content: transcript }],
     temperature,
+    // Il default dell'AI SDK è console.error dell'errore, che include
+    // requestBodyValues e altri dettagli della chiamata: troppo rischioso
+    // con una chiave in gioco. Gli errori arrivano comunque allo chiamante
+    // via stream (l'orchestratore fa retry + messaggio system).
+    onError: () => {},
   });
 }
