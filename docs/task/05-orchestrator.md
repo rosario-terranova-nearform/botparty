@@ -1,6 +1,6 @@
 # Task 05 — Orchestratore (motore dei turni)
 
-**Stato:** da_fare
+**Stato:** fatto
 
 **Dipende da:** Task 01, Task 03
 

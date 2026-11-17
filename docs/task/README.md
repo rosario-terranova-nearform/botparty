@@ -22,7 +22,7 @@ Quando completi un task: imposta `**Stato:** fatto` nel suo file e aggiorna la c
 | 02 | [i18n](./02-i18n.md) | next-intl con en/it, locale in cookie | fatto |
 | 03 | [OpenRouter + AI SDK](./03-openrouter.md) | Helper chiave, /api/models, streaming base | fatto |
 | 04 | [API agenti](./04-agents-api.md) | CRUD rubrica + restore defaults | fatto |
-| 05 | [Orchestratore](./05-orchestrator.md) | Motore turni: loquacità, tag, loop agente-agente | da_fare |
+| 05 | [Orchestratore](./05-orchestrator.md) | Motore turni: loquacità, tag, loop agente-agente | fatto |
 | 06 | [API chat](./06-chat-api.md) | Conversazioni, messaggi, SSE eventi | da_fare |
 | 07 | [App shell](./07-app-shell.md) | Sidebar + routing + layout responsive | da_fare |
 | 08 | [Chat UI](./08-chat-ui.md) | Bolle, typing indicator, composer, autocomplete @ | da_fare |
