@@ -1,6 +1,6 @@
 # Task 06 — API chat (conversazioni, messaggi, SSE)
 
-**Stato:** da_fare
+**Stato:** fatto
 
 **Dipende da:** Task 05
 

@@ -43,3 +43,25 @@ export const agentUpdateSchema = agentCreateSchema.partial();
 
 export type AgentCreateInput = z.infer<typeof agentCreateSchema>;
 export type AgentUpdateInput = z.infer<typeof agentUpdateSchema>;
+
+// Body di POST /api/conversations/direct: get-or-create della chat 1:1.
+export const directConversationCreateSchema = z.object({
+  agentId: z.string().trim().min(1, "agentId is required."),
+});
+
+export type DirectConversationCreateInput = z.infer<
+  typeof directConversationCreateSchema
+>;
+
+// Body di POST /api/conversations/[id]/messages.
+// askEveryone (solo gruppo): tutti gli agenti rispondono, in ordine casuale.
+export const messageCreateSchema = z.object({
+  content: z
+    .string()
+    .trim()
+    .min(1, "Message cannot be empty.")
+    .max(4000, "Message must be at most 4000 characters."),
+  askEveryone: z.boolean().optional(),
+});
+
+export type MessageCreateInput = z.infer<typeof messageCreateSchema>;
