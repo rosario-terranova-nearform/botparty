@@ -35,6 +35,7 @@
     "noDirects": "Nessuna chat diretta. Aprila dalla scheda di un agente nelle Impostazioni.",
     "noKeyBanner": "Nessuna chiave OpenRouter configurata. Gli agenti non possono rispondere senza.",
     "noKeyBannerAction": "Apri Impostazioni",
+    "selectConversation": "Seleziona una conversazione",
     "sendLabel": "Invia messaggio",
     "systemError": "{name} ha avuto un problema e non ha potuto rispondere. La conversazione continua.",
     "typing": "{name} sta scrivendo…"

@@ -35,6 +35,7 @@
     "noDirects": "No direct chats yet. Open one from an agent in Settings.",
     "noKeyBanner": "No OpenRouter API key configured. The agents can't answer without one.",
     "noKeyBannerAction": "Open Settings",
+    "selectConversation": "Select a conversation",
     "sendLabel": "Send message",
     "systemError": "{name} ran into a problem and couldn't answer. The conversation goes on.",
     "typing": "{name} is typing…"

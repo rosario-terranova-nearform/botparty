@@ -24,7 +24,7 @@ Quando completi un task: imposta `**Stato:** fatto` nel suo file e aggiorna la c
 | 04 | [API agenti](./04-agents-api.md) | CRUD rubrica + restore defaults | fatto |
 | 05 | [Orchestratore](./05-orchestrator.md) | Motore turni: loquacità, tag, loop agente-agente | fatto |
 | 06 | [API chat](./06-chat-api.md) | Conversazioni, messaggi, SSE eventi | fatto |
-| 07 | [App shell](./07-app-shell.md) | Sidebar + routing + layout responsive | da_fare |
+| 07 | [App shell](./07-app-shell.md) | Sidebar + routing + layout responsive | fatto |
 | 08 | [Chat UI](./08-chat-ui.md) | Bolle, typing indicator, composer, autocomplete @ | da_fare |
 | 09 | [Impostazioni](./09-settings.md) | Rubrica editabile + impostazioni generali | da_fare |
 | 10 | [Polish & QA](./10-polish.md) | Empty states, errori, build pulita | da_fare |

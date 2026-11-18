@@ -1,6 +1,6 @@
 # Task 07 — App shell (layout, sidebar, routing)
 
-**Stato:** da_fare
+**Stato:** fatto
 
 **Dipende da:** Task 02, Task 06
 
