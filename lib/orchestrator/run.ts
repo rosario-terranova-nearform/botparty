@@ -9,13 +9,11 @@ import {
   type Message,
 } from "@/lib/db/schema";
 import {
+  getSettings,
   LOOP_PROBABILITY_DECAY,
-  MAX_AGENT_TURNS,
-  MEMORY_WINDOW,
   RETRY_BACKOFF_MS,
   TURN_DELAY_MAX_MS,
   TURN_DELAY_MIN_MS,
-  USER_HANDLE,
 } from "@/lib/settings";
 import { decideResponders } from "./decide";
 import type { OrchestratorEvent } from "./events";
@@ -69,6 +67,11 @@ export async function* runOrchestrator(
   const streamReply: ReplyStreamer = options.streamReply ?? streamAgentReply;
   const { conversationId } = options;
 
+  // Settings rilette a ogni giro (getSettings è una lettura SQLite sincrona,
+  // trascurabile): le modifiche da /settings sono efficaci subito.
+  const settings = getSettings();
+  const userName = settings.userHandle.replace(/^@+/, "");
+
   const conversation = db
     .select()
     .from(conversations)
@@ -103,7 +106,9 @@ export async function* runOrchestrator(
     const responders = decideResponders({
       text: options.text,
       agents: allAgents,
-      recentAgentSpeakerIds: recentAgentSpeakers(loadHistory(conversationId)),
+      recentAgentSpeakerIds: recentAgentSpeakers(
+        loadHistory(conversationId, settings.memoryWindow),
+      ),
       askEveryone: options.askEveryone,
       random,
     });
@@ -111,20 +116,28 @@ export async function* runOrchestrator(
     queue = responders.map((agent) => ({ agent, depth: 0 }));
   }
 
-  // Il cap MAX_AGENT_TURNS vale solo per i turni agente-agente (depth ≥ 1):
+  // Il cap maxAgentTurns vale solo per i turni agente-agente (depth ≥ 1):
   // la coda iniziale (taggati dall'utente / askEveryone) si esaurisce sempre.
   let spawnedTurns = 0;
 
   while (queue.length > 0) {
     const item = queue.shift()!;
-    if (item.depth > 0 && spawnedTurns >= MAX_AGENT_TURNS) continue;
+    if (item.depth > 0 && spawnedTurns >= settings.maxAgentTurns) continue;
 
-    await sleep(
-      TURN_DELAY_MIN_MS + random() * (TURN_DELAY_MAX_MS - TURN_DELAY_MIN_MS),
-    );
+    // typingSpeed "instant": niente delay "sta scrivendo", il typing
+    // indicator resta visibile solo fino al primo chunk dello stream.
+    if (settings.typingSpeed !== "instant") {
+      await sleep(
+        TURN_DELAY_MIN_MS + random() * (TURN_DELAY_MAX_MS - TURN_DELAY_MIN_MS),
+      );
+    }
     yield { type: "typing", conversationId, agentId: item.agent.id };
 
-    const transcript = buildTranscript(loadHistory(conversationId), agentsById);
+    const transcript = buildTranscript(
+      loadHistory(conversationId, settings.memoryWindow),
+      agentsById,
+      userName,
+    );
     const system = isDirect
       ? item.agent.systemPrompt
       : `${item.agent.systemPrompt}\n\nPartecipanti alla chat: ${allAgents
@@ -172,7 +185,7 @@ export async function* runOrchestrator(
         authorType: "agent",
         agentId: item.agent.id,
         content: replyText,
-        mentionsUser: mentionsUser(replyText, USER_HANDLE),
+        mentionsUser: mentionsUser(replyText, settings.userHandle),
       })
       .returning()
       .get();
@@ -192,7 +205,7 @@ export async function* runOrchestrator(
     for (const target of targets) {
       const depth = item.depth + 1;
       const queuedSpawned = queue.filter((q) => q.depth > 0).length;
-      if (spawnedTurns + queuedSpawned >= MAX_AGENT_TURNS) break;
+      if (spawnedTurns + queuedSpawned >= settings.maxAgentTurns) break;
       if (random() < LOOP_PROBABILITY_DECAY ** depth) {
         queue.push({ agent: target, depth });
       }
@@ -202,15 +215,16 @@ export async function* runOrchestrator(
   yield { type: "done", conversationId };
 }
 
-// Ultimi N messaggi in ordine cronologico. Ordinamento per rowid: createdAt
-// ha risoluzione al millisecondo e non distingue raffiche nello stesso istante.
-function loadHistory(conversationId: string): Message[] {
+// Ultimi `limit` messaggi in ordine cronologico. Ordinamento per rowid:
+// createdAt ha risoluzione al millisecondo e non distingue raffiche nello
+// stesso istante.
+function loadHistory(conversationId: string, limit: number): Message[] {
   const rows = db
     .select()
     .from(messages)
     .where(eq(messages.conversationId, conversationId))
     .orderBy(sql`rowid DESC`)
-    .limit(MEMORY_WINDOW)
+    .limit(limit)
     .all();
   return rows.reverse();
 }
@@ -229,13 +243,13 @@ function recentAgentSpeakers(history: Message[]): string[] {
 }
 
 // Trascrizione "Nome: testo" degli ultimi N messaggi; l'utente appare con
-// l'handle configurato (senza "@"), i messaggi system non entrano nel
-// contesto (non sono battute di conversazione).
+// l'handle configurato (senza "@", passato come `userName`), i messaggi
+// system non entrano nel contesto (non sono battute di conversazione).
 function buildTranscript(
   history: Message[],
   agentsById: Map<string, Agent>,
+  userName: string,
 ): string {
-  const userName = USER_HANDLE.replace(/^@+/, "");
   return history
     .filter((m) => m.authorType !== "system")
     .map((m) => {

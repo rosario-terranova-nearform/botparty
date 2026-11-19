@@ -44,9 +44,18 @@ export const messages = sqliteTable("messages", {
     .$defaultFn(() => new Date()),
 });
 
+// Key-value per le preferenze app editabili da /settings (task 09):
+// userHandle, maxAgentTurns, memoryWindow, typingSpeed. Le due eccezioni
+// restano fuori: locale nel cookie, chiave OpenRouter in localStorage.
+export const settings = sqliteTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});
+
 export type Agent = typeof agents.$inferSelect;
 export type NewAgent = typeof agents.$inferInsert;
 export type Conversation = typeof conversations.$inferSelect;
 export type NewConversation = typeof conversations.$inferInsert;
 export type Message = typeof messages.$inferSelect;
 export type NewMessage = typeof messages.$inferInsert;
+export type Setting = typeof settings.$inferSelect;

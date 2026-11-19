@@ -1,6 +1,6 @@
 # Task 09 — Impostazioni (rubrica + generali)
 
-**Stato:** da_fare
+**Stato:** fatto
 
 **Dipende da:** Task 04, Task 07
 

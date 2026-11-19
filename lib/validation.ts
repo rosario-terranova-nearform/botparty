@@ -65,3 +65,34 @@ export const messageCreateSchema = z.object({
 });
 
 export type MessageCreateInput = z.infer<typeof messageCreateSchema>;
+
+// Body di PATCH /api/settings: tutte le chiavi opzionali, almeno una
+// presente. Gli stessi range sono replicati come rete di sicurezza in
+// lib/settings.ts (lettura difensiva dalla tabella).
+export const settingsUpdateSchema = z
+  .object({
+    userHandle: z
+      .string()
+      .trim()
+      .regex(
+        /^@\S{1,29}$/,
+        "Handle must start with '@' followed by 1-29 non-space characters.",
+      ),
+    maxAgentTurns: z
+      .number()
+      .int("Max agent turns must be an integer.")
+      .min(0, "Max agent turns must be between 0 and 20.")
+      .max(20, "Max agent turns must be between 0 and 20."),
+    memoryWindow: z
+      .number()
+      .int("Memory window must be an integer.")
+      .min(10, "Memory window must be between 10 and 200.")
+      .max(200, "Memory window must be between 10 and 200."),
+    typingSpeed: z.enum(["realistic", "instant"]),
+  })
+  .partial()
+  .refine((obj) => Object.keys(obj).length > 0, {
+    message: "At least one setting is required.",
+  });
+
+export type SettingsUpdateInput = z.infer<typeof settingsUpdateSchema>;

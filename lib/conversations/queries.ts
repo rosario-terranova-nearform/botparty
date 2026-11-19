@@ -8,7 +8,7 @@ import {
   type Conversation,
   type Message,
 } from "@/lib/db/schema";
-import { USER_HANDLE } from "@/lib/settings";
+import { getSettings } from "@/lib/settings";
 
 // Il gruppo è unico e non cancellabile: lo si trova o crea lazy al primo
 // accesso (il seed lo crea già, ma la API non deve dipendere dall'ordine
@@ -88,12 +88,12 @@ export type ConversationSummary = {
   };
 };
 
-const USER_NAME = USER_HANDLE.replace(/^@+/, "");
-
-// Anteprima da sidebar: ultimo messaggio con il nome del suo autore.
+// Anteprima da sidebar: ultimo messaggio con il nome del suo autore
+// (`userName` è l'handle utente corrente, senza "@").
 function lastMessageSummary(
   conversationId: string,
   agentsById: Map<string, Agent>,
+  userName: string,
 ): ConversationSummary["lastMessage"] {
   const last = db
     .select()
@@ -105,7 +105,7 @@ function lastMessageSummary(
   if (!last) return undefined;
   const authorName =
     last.authorType === "user"
-      ? USER_NAME
+      ? userName
       : last.authorType === "system"
         ? null
         : (last.agentId && agentsById.get(last.agentId)?.name) || null;
@@ -118,12 +118,14 @@ export function listConversations(): ConversationSummary[] {
   const group = getOrCreateGroupConversation();
   const allAgents = db.select().from(agents).all();
   const agentsById = new Map(allAgents.map((a) => [a.id, a]));
+  // Handle utente letto a ogni chiamata: modifiche da /settings efficaci subito.
+  const userName = getSettings().userHandle.replace(/^@+/, "");
 
   const summaries: ConversationSummary[] = [
     {
       id: group.id,
       type: group.type,
-      lastMessage: lastMessageSummary(group.id, agentsById),
+      lastMessage: lastMessageSummary(group.id, agentsById, userName),
     },
   ];
 
@@ -138,7 +140,7 @@ export function listConversations(): ConversationSummary[] {
       id: direct.id,
       type: direct.type,
       agent: direct.agentId ? agentsById.get(direct.agentId) : undefined,
-      lastMessage: lastMessageSummary(direct.id, agentsById),
+      lastMessage: lastMessageSummary(direct.id, agentsById, userName),
     };
     // Attività recente: ultimo messaggio, altrimenti creazione della chat.
     const activityAt = summary.lastMessage?.createdAt ?? direct.createdAt;

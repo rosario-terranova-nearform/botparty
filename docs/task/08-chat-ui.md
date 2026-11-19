@@ -1,6 +1,6 @@
 # Task 08 — Chat UI (bolle, typing, composer)
 
-**Stato:** da_fare
+**Stato:** fatto
 
 **Dipende da:** Task 06, Task 07
 

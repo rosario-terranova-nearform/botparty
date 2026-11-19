@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { messages } from "@/lib/db/schema";
 import { enqueueUserMessage } from "@/lib/orchestrator/dispatcher";
 import { mentionsUser } from "@/lib/orchestrator/mentions";
-import { USER_HANDLE } from "@/lib/settings";
+import { getSettings } from "@/lib/settings";
 import { messageCreateSchema } from "@/lib/validation";
 
 type RouteParams = { params: Promise<{ id: string }> };
@@ -63,7 +63,7 @@ export async function POST(request: Request, { params }: RouteParams) {
       conversationId: id,
       authorType: "user",
       content,
-      mentionsUser: mentionsUser(content, USER_HANDLE),
+      mentionsUser: mentionsUser(content, getSettings().userHandle),
     })
     .returning()
     .get();

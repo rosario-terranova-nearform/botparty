@@ -26,3 +26,34 @@ export function formatRelativeTime(
   }
   return formatter.format(Math.round(duration), "year");
 }
+
+// Etichetta per i separatori data nella lista messaggi: "Oggi"/"Ieri"
+// (tradotte dal chiamante) per i due giorni più recenti, altrimenti la data
+// estesa localizzata (con anno solo se diverso da quello corrente).
+export function formatDayLabel(
+  value: string | Date,
+  locale: string,
+  labels: { today: string; yesterday: string },
+): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  const startOfDay = (d: Date) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const now = new Date();
+  const diffDays = Math.round(
+    (startOfDay(now) - startOfDay(date)) / 86_400_000,
+  );
+  if (diffDays === 0) return labels.today;
+  if (diffDays === 1) return labels.yesterday;
+  const sameYear = date.getFullYear() === now.getFullYear();
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "long",
+    ...(sameYear ? {} : { year: "numeric" }),
+  }).format(date);
+}
+
+// Chiave di raggruppamento per giorno (per i separatori data).
+export function dayKey(value: string | Date): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}

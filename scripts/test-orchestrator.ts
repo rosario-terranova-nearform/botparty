@@ -9,7 +9,7 @@
  *  B. Messaggi senza tag ripetuti → a volte silenzio, a volte risposte
  *     (statistica su decideResponders, niente rete).
  *  C. Agenti che si taggano a catena (streamer finto) → il giro si ferma
- *     entro il cap MAX_AGENT_TURNS.
+ *     entro il cap di SETTINGS.maxAgentTurns.
  *  D. Chiave invalida → 1 retry, poi messaggio system, coda non bloccata.
  *  E. Chat direct (streamer finto) → l'agente risponde sempre, 1 solo turno.
  *
@@ -29,7 +29,11 @@ import { decideResponders } from "@/lib/orchestrator/decide";
 import type { OrchestratorEvent } from "@/lib/orchestrator/events";
 import { findMentionedAgents, mentionsUser } from "@/lib/orchestrator/mentions";
 import { runOrchestrator, type ReplyStreamer } from "@/lib/orchestrator/run";
-import { MAX_AGENT_TURNS, USER_HANDLE } from "@/lib/settings";
+import { getSettings } from "@/lib/settings";
+
+// Settings correnti (default + override dalla tabella settings): il
+// comportamento dell'orchestratore va verificato contro i valori effettivi.
+const SETTINGS = getSettings();
 
 let failures = 0;
 const createdMessageIds: string[] = [];
@@ -93,7 +97,7 @@ function insertUserMessage(conversationId: string, content: string) {
       conversationId,
       authorType: "user",
       content,
-      mentionsUser: mentionsUser(content, USER_HANDLE),
+      mentionsUser: mentionsUser(content, SETTINGS.userHandle),
     })
     .returning()
     .get();
@@ -212,7 +216,7 @@ async function main() {
     );
     check(
       "A: turni entro il cap",
-      messageEvents.length <= allAgents.length + MAX_AGENT_TURNS,
+      messageEvents.length <= allAgents.length + SETTINGS.maxAgentTurns,
       `${messageEvents.length} messaggi`,
     );
     check("A: ultimo evento done", events.at(-1)?.type === "done");
@@ -293,7 +297,7 @@ async function main() {
     );
     const messageEvents = ofType(events, "message");
     createdMessageIds.push(...messageEvents.map((e) => e.message.id));
-    const maxTotal = allAgents.length + MAX_AGENT_TURNS;
+    const maxTotal = allAgents.length + SETTINGS.maxAgentTurns;
     check(
       "C: il giro si ferma entro il cap",
       messageEvents.length <= maxTotal,
